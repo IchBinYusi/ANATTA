@@ -1,0 +1,37 @@
+@font-face {
+  font-family: "Garet";
+  src: url("/fonts/garet-book.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Garet";
+  src: url("/fonts/garet-heavy.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Relationship of Melodrame";
+  src: url("/fonts/relationship-of-melodrame.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --color-warm-ivory: #f3ece2;
+  --color-charcoal-black: #201c1a;
+  --color-warm-grey: #bab2ac;
+  --color-deep-taupe: #786b61;
+  --color-charcoal-grey: #5f5854;
+  --color-drawer-black: #0b0a09;
+  --color-line: rgba(32, 28, 26, 0.16);
+  --font-base: "Garet", "Noto Sans KR", sans-serif;
+  --mono: "Courier Prime", "PT Mono", "Noto Sans KR", monospace;
+  --impermance-font: "Relationship of Melodrame", "Courier Prime", serif;
+  --serif: var(--font-base);
+}

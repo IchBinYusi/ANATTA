@@ -1,0 +1,383 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, expect, it, vi } from "vitest";
+import { brand } from "../data/brand";
+import App from "../App";
+import { archives, categories, label, productUrl } from "../data/catalog";
+import { readFileSync } from "node:fs";
+const css = readFileSync("src/styles/site.css", "utf8");
+function start(path = "/") {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+const btn = (name: string) => screen.getByRole("button", { name });
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+it("declares a favicon for each color scheme in index.html", () => {
+  const html = readFileSync("index.html", "utf8");
+  const { head } = new DOMParser().parseFromString(html, "text/html");
+  const light = head.querySelector('link[rel="icon"][media="(prefers-color-scheme: light)"]');
+  const dark = head.querySelector('link[rel="icon"][media="(prefers-color-scheme: dark)"]');
+  expect(light?.getAttribute("href")).toBe("/images/logo-secondary-dark.png");
+  expect(dark?.getAttribute("href")).toBe("/images/logo-secondary-warm.png");
+});
+it.each([
+  [true, "/images/logo-secondary-warm.png", "/images/logo-secondary-dark.png"],
+  [false, "/images/logo-secondary-dark.png", "/images/logo-secondary-warm.png"],
+] as const)("syncs the favicon when dark mode starts as %s and then changes", (matches, initial, next) => {
+  const mq = Object.assign(new EventTarget(), { matches });
+  const removeListener = vi.spyOn(mq, "removeEventListener");
+  const original = window.matchMedia;
+  vi.stubGlobal("matchMedia", (query: string) =>
+    query === "(prefers-color-scheme: dark)" ? mq : original(query),
+  );
+  try {
+    const view = start();
+    const icon = document.head.querySelector('link[rel="icon"][data-dynamic-favicon="true"]');
+    expect(icon).toHaveAttribute("href", initial);
+    mq.matches = !matches;
+    mq.dispatchEvent(new Event("change"));
+    expect(icon).toHaveAttribute("href", next);
+    view.unmount();
+    expect(removeListener).toHaveBeenCalledWith("change", expect.any(Function));
+  } finally {
+    vi.stubGlobal("matchMedia", original);
+  }
+});
+it("places the hero logo next to the menu and provides all header utilities", () => {
+  start();
+  const header = within(screen.getByRole("banner")),
+    menu = header.getByLabelText("Open menu"),
+    logo = header.getByRole("link", { name: "ANATTA" });
+  expect(within(logo).getByRole("img")).toHaveAttribute("src", "/images/logo-primary-warm.png");
+  const philosophy = screen.getByRole("link", { name: "ANATTA (아낫따) · Brand philosophy" });
+  expect(philosophy.querySelector("img")).toHaveAttribute("src", "/images/logo-secondary-dark.png");
+  expect(menu.nextElementSibling).toBe(logo);
+  expect(logo).toHaveStyle({ color: "#e8e1d7" });
+  for (const name of ["LOGIN", "MYPAGE"])
+    expect(header.getByRole("link", { name })).toBeVisible();
+  for (const name of ["SEARCH", "CART 0"])
+    expect(header.getByRole("button", { name })).toBeVisible();
+  expect(screen.getByRole("img", { name: "impermance" })).toHaveAttribute(
+    "src",
+    "/images/hero-01.jpg",
+  );
+  for (const copy of ["26 WINTER COLLECTION", "impermance", "SHOP COLLECTION"])
+    expect(screen.queryByText(copy, { exact: true })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /slide/i })).not.toBeInTheDocument();
+});
+it("groups the footer links alongside the primary wordmark and studio details", () => {
+  start();
+  const element = screen.getByRole("contentinfo");
+  const footer = within(element);
+  const logo = footer.getByRole("link", { name: "ANATTA" });
+  expect(logo).toHaveAttribute("href", "/");
+  expect(element.querySelectorAll("img")).toHaveLength(1);
+  expect(within(logo).getByRole("img")).toHaveAttribute("src", "/images/logo-primary-dark.png");
+  for (const text of ["ANATTA STUDIO", "BUSINESS NUMBER. 504-12-84920",
+    "ADD. 대구광역시 중구 동성로 2길 42, 2F (ANATTA STUDIO)",
+    "010 - 7295 - 9024 / anatta@naver.com", "© ANATTA. All Rights Reserved."]) {
+    expect(footer.getByText(text)).toBeVisible();
+  }
+  const columns = {
+    ANATTA: { About: "/brand", EDITORIAL: "/impermance", ARCHIVE: "/archive", STOCKIST: "/notice", CONTACT: "/notice" },
+    INFO: { "REFUND POLICY": "/notice", "PRIVACY POLICY": "/notice", "TERMS OF SERVICE": "/notice" },
+    CONNECT: { INSTAGRAM: "https://www.instagram.com" },
+  };
+  for (const [name, links] of Object.entries(columns)) {
+    const column = within(footer.getByRole("navigation", { name }));
+    expect(column.getByRole("heading", { name })).toBeVisible();
+    for (const [label, href] of Object.entries(links)) {
+      expect(column.getByRole("link", { name: label })).toHaveAttribute("href", href);
+    }
+  }
+});
+it("links the three home photo panels to their product categories", () => {
+  for (const category of ["outwear", "tops", "dress"]) {
+    const view = start();
+    const panels = within(screen.getByRole("region", { name: "Shop by category" }));
+    expect(panels.getAllByRole("link")).toHaveLength(3);
+    const name = label(category);
+    expect(panels.queryByText(name)).toBeNull();
+    const link = panels.getByRole("link", { name });
+    expect(link).toHaveAttribute("href", productUrl(category));
+    fireEvent.click(link);
+    expect(screen.getByRole("heading", { name })).toBeVisible();
+    view.unmount();
+  }
+  start();
+  const name = "26 WINTER [impermance]";
+  const campaign = screen.getByRole("link", { name });
+  expect(within(campaign).queryByText(/Read More/i)).toBeNull();
+  expect(campaign).toHaveAttribute("href", "/archive/impermance");
+  fireEvent.click(campaign);
+  expect(screen.getByRole("heading", { name })).toBeVisible();
+});
+it.each([false, true])("tracks the dual-circle cursor with reduced motion set to %s", (reduce) => {
+  const original = window.matchMedia;
+  vi.stubGlobal("matchMedia", (query: string) =>
+    query === "(prefers-reduced-motion: reduce)" ? { matches: reduce } : original(query),
+  );
+  vi.useFakeTimers();
+  try {
+    const view = start();
+    const cursor = view.container.querySelector(".cursor")!;
+    const secondary = cursor.querySelector(".cursor-orb--secondary");
+    expect(cursor.querySelector(".cursor-orb--primary")).toBeInTheDocument();
+    expect(secondary).toBeInTheDocument();
+    expect(cursor.querySelector("img")).toBeNull();
+    expect(css).toMatch(/\.cursor\s*\{[^}]*mix-blend-mode:\s*difference/);
+    expect(css).toMatch(/\.cursor-orb--primary\s*\{/);
+    expect(css).toMatch(/\.cursor-orb--secondary\s*\{/);
+    expect(document.documentElement).toHaveClass("custom-pointer");
+
+    fireEvent.pointerMove(document.body, { clientX: 32, clientY: 40 });
+    vi.advanceTimersToNextFrame();
+    expect(cursor).toHaveStyle({ transform: "translate3d(32px,40px,0)", opacity: "1" });
+    expect(secondary).toHaveStyle({ transform: "translate3d(20px,0px,0)" });
+
+    fireEvent.pointerMove(document.body, { clientX: 82, clientY: 40 });
+    vi.advanceTimersToNextFrame();
+    expect(cursor).toHaveStyle({ transform: "translate3d(82px,40px,0)" });
+    expect(secondary).toHaveStyle({ transform: `translate3d(${reduce ? 20 : -23}px,0px,0)` });
+    vi.advanceTimersByTime(1000);
+    expect(secondary).toHaveStyle({ transform: "translate3d(20px,0px,0)" });
+    expect(vi.getTimerCount()).toBe(0);
+
+    fireEvent.pointerOver(btn("Open menu"));
+    expect(cursor).toHaveClass("hover");
+    vi.advanceTimersByTime(1000);
+    expect(secondary).toHaveStyle({ transform: "translate3d(14px,0px,0)" });
+    fireEvent.pointerDown(btn("Open menu"));
+    expect(cursor).toHaveClass("pressed");
+    fireEvent.pointerUp(btn("Open menu"));
+    expect(cursor).not.toHaveClass("pressed");
+    fireEvent.pointerOver(document.body);
+    expect(cursor).not.toHaveClass("hover");
+    fireEvent.pointerLeave(document);
+    expect(cursor).toHaveStyle({ opacity: "0" });
+    expect(vi.getTimerCount()).toBe(0);
+    fireEvent.pointerMove(document.body, { clientX: 250, clientY: 80 });
+    vi.advanceTimersToNextFrame();
+    expect(secondary).toHaveStyle({ transform: "translate3d(20px,0px,0)" });
+
+    view.unmount();
+    expect(document.documentElement).not.toHaveClass("custom-pointer");
+  } finally {
+    vi.useRealTimers();
+    vi.stubGlobal("matchMedia", original);
+  }
+});
+it("registers both Garet weights and the collection typeface from local files", () => {
+  const tokens = readFileSync("src/styles/tokens.css", "utf8");
+  const faces = tokens.match(/@font-face\s*\{[^}]+\}/g) ?? [];
+  for (const [family, weight, file, format] of [
+    ["Garet", "400", "garet-book.woff2", "woff2"],
+    ["Garet", "800", "garet-heavy.woff2", "woff2"],
+    ["Relationship of Melodrame", "400", "relationship-of-melodrame.ttf", "truetype"],
+  ]) {
+    const face = faces.find((block) => block.includes(`url("/fonts/${file}") format("${format}")`));
+    expect(face).toContain(`font-family: "${family}";`);
+    expect(face).toContain(`font-weight: ${weight};`);
+    expect(face).toContain("font-style: normal;");
+    expect(face).toContain("font-display: swap;");
+  }
+});
+it("renders the collection mark and the drawer utilities", () => {
+  start();
+  fireEvent.click(btn("Open menu"));
+  const panel = screen.getByRole("dialog", { name: "menu" });
+  const mark = within(panel).getByText("impermance", { exact: true });
+  expect(brand.impermanceFont).toBe('"Relationship of Melodrame", "Courier Prime", serif');
+  expect(mark).toHaveStyle({
+    fontFamily: brand.impermanceFont,
+    fontStyle: "normal",
+    fontWeight: "400",
+    letterSpacing: "0.01em",
+  });
+  expect(panel.querySelector(".secondary")).toHaveTextContent(
+    "searchRegister / Login",
+  );
+  expect(css.replace(/\s/g, "")).toContain(
+    "background:var(--color-drawer-black)",
+  );
+  expect(
+    within(panel).getByRole("link", { name: "Register / Login" }),
+  ).toHaveAttribute("href", "/login");
+  fireEvent.click(within(panel).getByRole("button", { name: "search" }));
+  expect(screen.getByRole("dialog", { name: "search" })).toBeVisible();
+});
+it("styles the drawer mark, utilities and chevrons across input modes", () => {
+  expect(css).toMatch(/\.menu-track \.mark\s*\{[^}]*color:\s*#d61515/);
+  expect(css).toMatch(/\.secondary\s*\{[^}]*font-family:\s*var\(--font-base\)/);
+  expect(css).toMatch(/button:not\(\.back\) svg\s*\{\s*opacity: 0;/);
+  expect(css).toMatch(/button:not\(\.back\):hover svg,\s*\.menu-track section > button:not\(\.back\):focus-visible svg\s*\{\s*opacity: 1;/);
+  expect(css).toMatch(/@media \(hover: none\)\s*\{[^}]*button:not\(\.back\) svg\s*\{\s*opacity: 0.85;/);
+  expect(css).toMatch(/\.menu-track \.back svg\s*\{\s*opacity: 1;/);
+});
+it("slides through each product branch and restores the parent menu on back", () => {
+  start();
+  fireEvent.click(btn("Open menu"));
+  const panel = screen.getByRole("dialog");
+  const active = () =>
+    within(panel.querySelector("section:not([inert])") as HTMLElement);
+  fireEvent.click(active().getByRole("button", { name: "PRODUCT" }));
+  expect(panel.querySelector(".menu-track")).toHaveStyle({
+    transform: "translateX(-100%)",
+  });
+  expect(
+    Array.from(
+      panel.querySelectorAll("section:not([inert])>*"),
+      (el) => el.textContent,
+    ),
+  ).toEqual(["PRODUCT", ...Object.keys(categories).map(label)]);
+  for (const [cat, subs] of Object.entries(categories)) {
+    if (!subs.length) {
+      expect(active().getByRole("link", { name: label(cat) })).toHaveAttribute(
+        "href",
+        productUrl(cat),
+      );
+      continue;
+    }
+    fireEvent.click(active().getByRole("button", { name: label(cat) }));
+    expect(panel.querySelector(".menu-track")).toHaveStyle({
+      transform: "translateX(-200%)",
+    });
+    for (const sub of subs)
+      expect(active().getByRole("link", { name: label(sub) })).toHaveAttribute(
+        "href",
+        productUrl(cat, sub),
+      );
+    fireEvent.click(active().getByRole("button", { name: label(cat) }));
+  }
+  fireEvent.click(active().getByRole("button", { name: "PRODUCT" }));
+  expect(active().getByRole("link", { name: "BEST ITEM" })).toHaveAttribute(
+    "href",
+    productUrl("best"),
+  );
+});
+it.each(["all", "new", "best", "dress"])("shows top-level navigation on %s", (cat) => {
+  start(productUrl(cat));
+  const nav = within(screen.getByRole("navigation", { name: "Product categories" }));
+  const links = nav.getAllByRole("link");
+  expect(links.map((link) => link.textContent)).toEqual([
+    "ALL", "NEW", "OUTWEAR", "TOPS", "BOTTOMS", "DRESS", "ACC",
+  ]);
+  for (const link of links) {
+    const category = link.textContent!.toLowerCase();
+    expect(link).toHaveAttribute("href", productUrl(category));
+    expect(link.getAttribute("aria-current")).toBe(category === cat ? "page" : null);
+  }
+});
+it("filters the borderless catalog via category tabs and sorts within a category", () => {
+  const view = start(productUrl("all"));
+  fireEvent.click(screen.getByRole("link", { name: "TOPS" }));
+  const nav = within(screen.getByRole("navigation", { name: "Product categories" }));
+  expect(nav.getAllByRole("link").map((link) => link.textContent)).toEqual(
+    ["all", ...categories.tops].map(label),
+  );
+  expect(screen.getByRole("heading", { name: "TOPS" })).toBeVisible();
+  expect(view.container.querySelectorAll(".product-card")).toHaveLength(4);
+  expect(css.replace(/\s/g, "")).toMatch(
+    /\.product-grid,\.archive-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:0;?\}/,
+  );
+  fireEvent.change(screen.getByRole("combobox"), {
+    target: { value: "Low Price" },
+  });
+  expect(view.container.querySelector(".product-card")).toHaveTextContent(
+    "Bias Rib Tank",
+  );
+  fireEvent.click(screen.getByRole("link", { name: "KNITS & SWEATERS" }));
+  expect(view.container.querySelectorAll(".product-card")).toHaveLength(1);
+  expect(screen.getByText("Ribbed Wool Sweater")).toBeVisible();
+});
+it("filters bracketed lookbooks by year and opens their editorial sequence", () => {
+  start("/archive");
+  for (const a of archives) expect(screen.getByText(a.title)).toBeVisible();
+  fireEvent.click(btn("25"));
+  expect(screen.getAllByText("Read More")).toHaveLength(2);
+  fireEvent.click(screen.getAllByText("Read More")[0]);
+  expect(
+    screen.getByRole("heading", { name: "25 WINTER [Silent Fold]" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("heading", { name: "Featured pieces" }),
+  ).toBeVisible();
+});
+it("requires size, adds a variant, changes quantity, persists the bag and removes it", () => {
+  const v = start("/product/collar-coat");
+  fireEvent.click(btn("ADD TO BAG"));
+  expect(screen.getByRole("alert")).toBeVisible();
+  fireEvent.click(btn("M"));
+  fireEvent.click(btn("ADD TO BAG"));
+  fireEvent.click(btn("Increase quantity"));
+  expect(screen.getByText("Subtotal")).toHaveTextContent("398,000원");
+  v.unmount();
+  start("/cart");
+  expect(btn("CART 2")).toBeVisible();
+  fireEvent.click(btn("Decrease quantity"));
+  expect(btn("CART 1")).toBeVisible();
+  fireEvent.click(btn("Remove"));
+  expect(screen.getByText("Your bag is empty.")).toBeVisible();
+});
+it("finds products and lookbooks as the search query changes", () => {
+  start("/search");
+  const input = screen.getByRole("searchbox");
+  fireEvent.change(input, { target: { value: "tapestry" } });
+  expect(
+    screen.getByRole("link", { name: "Tapestry Collar Coat" }),
+  ).toBeVisible();
+  fireEvent.change(input, { target: { value: "silent fold" } });
+  expect(screen.queryByText("Tapestry Collar Coat")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("link", { name: "25 WINTER [Silent Fold]" }),
+  );
+  expect(
+    screen.getByRole("heading", { name: "25 WINTER [Silent Fold]" }),
+  ).toBeVisible();
+});
+it("retains member and currency preferences after remount", () => {
+  const v = start("/login");
+  fireEvent.click(btn("Currency and language"));
+  fireEvent.click(btn("USD"));
+  fireEvent.change(screen.getByLabelText("Member handle"), {
+    target: { value: "studio" },
+  });
+  fireEvent.click(btn("LOGIN"));
+  expect(screen.getByText("studio 님, 환영합니다.")).toBeVisible();
+  v.unmount();
+  start("/product/collar-coat");
+  expect(screen.getByText("$148")).toBeVisible();
+  expect(screen.getByRole("link", { name: "studio" })).toBeVisible();
+});
+
+it("updates editorial language and preserves the selection across visits", () => {
+  const v = start("/brand");
+  expect(screen.getByRole("heading", { name: "ANATTA (아낫따)" })).toBeVisible();
+  expect(screen.getByText("ANATTA : 팔리어로 무아(無我). an(아니다) + attā(자아) = 고정된 자아는 없다")).toBeVisible();
+  expect(screen.getByText("브랜드 철학 전체를 이름 하나로 압축하고자 함. 브랜드 이름을 옷으로 번역하면, 같은 옷이지만 매번 다른 모습이 된다는 의미를 가질 수 있음.")).toBeVisible();
+  for (const name of ["Primary", "Secondary"]) {
+    const figure = screen.getByText(name + " Logo").closest("figure")!;
+    expect(within(figure).getByRole("img")).toHaveAttribute("src", "/images/logo-" + name.toLowerCase() + "-dark.png");
+  }
+  fireEvent.click(btn("Deep Taupe"));
+  expect(screen.getByText("Deep Taupe · #786b61")).toBeVisible();
+  fireEvent.click(btn("Currency and language"));
+  fireEvent.click(btn("EN"));
+  expect(screen.getByText("ANATTA (Pāli for non-self): an (not) + attā (self) — there is no fixed self. Translated into garments, the same piece takes on a different silhouette and expression each time it is worn.")).toBeVisible();
+  expect(document.documentElement.lang).toBe("en");
+  v.unmount();
+  start("/notice");
+  expect(screen.getByText("How do I choose a size?")).toBeVisible();
+});
