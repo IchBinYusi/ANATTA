@@ -19,7 +19,6 @@ export function label(key: string) {
 }
 export const productUrl = (category: string, sub?: string) =>
   "/product?category=" + category + (sub ? "&sub=" + sub : "");
-const plate = (id: string) => "/images/plates/" + id + ".svg";
 export type LookbookPlate = {
   src: string;
   alt: string;
@@ -97,47 +96,21 @@ export const impermanceLookbook: LookbookPlate[] = [
 const selectPlates = (...numbers: number[]) =>
   numbers.map((number) => impermanceLookbook[number - 1]);
 
-const galleryNumbers: Partial<Record<string, number[]>> = {
-  "collar-coat": [3, 10, 11, 12, 13, 1, 6],
-  pants: [4, 5, 12, 13],
-  jacket: [8, 9, 6, 1],
-  down: [11, 12, 13],
-  scarf: [1, 2],
-};
-
-const rows: [string, string, string, string, number][] = [
-  ["collar-coat", "Tapestry Collar Coat", "outwear", "coat", 199000],
-  ["down", "Volume Down Jacket", "outwear", "down-jacket", 278000],
-  ["tee", "Contour Long Tee", "tops", "t-shirts", 68000],
-  ["knit", "Ribbed Wool Sweater", "tops", "knits-sweaters", 148000],
-  ["shirt", "Folded Poplin Shirt", "tops", "shirts-blouses", 129000],
-  ["tank", "Bias Rib Tank", "tops", "sleeveless", 59000],
-  ["pants", "Double Pleat Trousers", "bottoms", "pants", 158000],
-  ["skirt", "Asymmetric Wool Skirt", "bottoms", "skirts", 138000],
-  ["dress", "Column Slip Dress", "dress", "dress", 188000],
-  ["shoes", "Soft Square Mule", "acc", "shoes", 219000],
-  ["bag", "Fold Shoulder Bag", "acc", "bags", 168000],
-  ["scarf", "Brushed Wool Scarf", "acc", "accessories", 78000],
-  ["jacket", "Soft Shoulder Jacket", "outwear", "coat", 228000],
-  ["wrap", "Wrap Jersey Dress", "dress", "dress", 174000],
+export const products = [
+  {
+    id: "collar-coat",
+    name: "Tapestry Collar Coat",
+    category: "outwear",
+    sub: "coat",
+    price: 199000,
+    image: impermanceLookbook[2].src,
+    detail: impermanceLookbook[9].src,
+    gallery: selectPlates(3, 10, 11, 12, 13, 1, 6, 4, 5, 8, 9, 7, 2),
+    sizes: ["S", "M", "L"],
+    fresh: true,
+    best: true,
+  },
 ];
-export const products = rows.map(([id, name, category, sub, price], i) => {
-  const numbers = galleryNumbers[id];
-  const gallery = numbers ? selectPlates(...numbers).map(({ src }) => src) : [plate(id), plate(id)];
-  return {
-    id,
-    name,
-    category,
-    sub,
-    price,
-    image: gallery[0],
-    detail: gallery[1],
-    gallery,
-    sizes: category === "acc" ? ["FREE"] : ["S", "M", "L"],
-    fresh: i < 6,
-    best: [0, 3, 8, 10].includes(i),
-  };
-});
 export type Product = (typeof products)[number];
 
 const archiveRows: [string, string, string, number, LookbookPlate[]][] = [

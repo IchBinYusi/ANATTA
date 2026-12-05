@@ -13,11 +13,14 @@ export function ProductDetailPage() {
   return (
     <div className="details">
       <div>
-        {p.gallery.map((src, i) => (
-          <div className="gallery-image" key={i}>
+        {p.gallery.map((plate, i) => (
+          <div
+            className={plate.orientation === "landscape" ? "gallery-image landscape" : "gallery-image"}
+            key={plate.src}
+          >
             <img
-              src={src}
-              alt={p.name + (i ? " detail" : "")}
+              src={plate.src}
+              alt={plate.alt}
               loading={i > 0 ? "lazy" : undefined}
               decoding="async"
             />

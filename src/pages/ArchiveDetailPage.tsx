@@ -7,8 +7,7 @@ export function ArchiveDetailPage() {
   const { slug } = useParams(),
     a = archives.find((x) => x.slug === slug);
   if (!a) return <h1 className="wrap">Lookbook unavailable</h1>;
-  const index = archives.indexOf(a),
-    featured = products.slice(index * 2, index * 2 + 3);
+  const featured = products;
   return (
     <>
       <div className="editorial-heading">

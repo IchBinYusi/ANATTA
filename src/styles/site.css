@@ -507,6 +507,10 @@ button[aria-pressed="true"] {
   aspect-ratio: 3/4;
   object-position: center 15%;
 }
+.gallery-image.landscape img {
+  aspect-ratio: 3 / 2;
+  object-position: center 30%;
+}
 .buy {
   align-self: start;
   position: sticky;

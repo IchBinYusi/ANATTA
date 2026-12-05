@@ -282,25 +282,28 @@ it.each(["all", "new", "best", "dress"])("shows top-level navigation on %s", (ca
 });
 it("filters the borderless catalog via category tabs and sorts within a category", () => {
   const view = start(productUrl("all"));
+  const expectCoat = () => {
+    const cards = view.container.querySelectorAll(".product-card");
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toHaveTextContent("Tapestry Collar Coat");
+  };
+  expectCoat();
+  fireEvent.click(screen.getByRole("link", { name: "OUTWEAR" }));
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "Low Price" } });
+  expectCoat();
+  view.unmount();
+  const tops = start(productUrl("all"));
   fireEvent.click(screen.getByRole("link", { name: "TOPS" }));
   const nav = within(screen.getByRole("navigation", { name: "Product categories" }));
   expect(nav.getAllByRole("link").map((link) => link.textContent)).toEqual(
     ["all", ...categories.tops].map(label),
   );
   expect(screen.getByRole("heading", { name: "TOPS" })).toBeVisible();
-  expect(view.container.querySelectorAll(".product-card")).toHaveLength(4);
+  expect(tops.container.querySelectorAll(".product-card")).toHaveLength(0);
+  expect(screen.getByText("No products in this selection.")).toBeVisible();
   expect(css.replace(/\s/g, "")).toMatch(
     /\.product-grid,\.archive-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:0;?\}/,
   );
-  fireEvent.change(screen.getByRole("combobox"), {
-    target: { value: "Low Price" },
-  });
-  expect(view.container.querySelector(".product-card")).toHaveTextContent(
-    "Bias Rib Tank",
-  );
-  fireEvent.click(screen.getByRole("link", { name: "KNITS & SWEATERS" }));
-  expect(view.container.querySelectorAll(".product-card")).toHaveLength(1);
-  expect(screen.getByText("Ribbed Wool Sweater")).toBeVisible();
 });
 it("filters bracketed lookbooks by year and opens their editorial sequence", () => {
   start("/archive");
@@ -314,6 +317,7 @@ it("filters bracketed lookbooks by year and opens their editorial sequence", () 
   expect(
     screen.getByRole("heading", { name: "Featured pieces" }),
   ).toBeVisible();
+  expect(screen.getByText("Tapestry Collar Coat")).toBeVisible();
 });
 it("requires size, adds a variant, changes quantity, persists the bag and removes it", () => {
   const v = start("/product/collar-coat");
@@ -410,8 +414,17 @@ it.each([
   });
 });
 
-it("shows the seven collar coat views in gallery order", () => {
+it("shows all thirteen collar coat views in product gallery order", () => {
   const { container } = start("/product/collar-coat");
-  const sources = Array.from(container.querySelectorAll(".gallery-image img"), (img) => img.getAttribute("src"));
-  expect(sources).toEqual([3, 10, 11, 12, 13, 1, 6].map((number) => finalPlates[number - 1]));
+  const order = [3, 10, 11, 12, 13, 1, 6, 4, 5, 8, 9, 7, 2];
+  const images = container.querySelectorAll(".gallery-image img");
+  expect(images).toHaveLength(order.length);
+  images.forEach((img, i) => {
+    const number = order[i];
+    expect(img).toHaveAttribute("src", finalPlates[number - 1]);
+    expect(img).toHaveAttribute("alt", impermanceLookbook[number - 1].alt);
+    expect(img.closest(".gallery-image")?.classList.contains("landscape")).toBe(number <= 2);
+    expect(img.getAttribute("loading")).toBe(i === 0 ? null : "lazy");
+    expect(img).toHaveAttribute("decoding", "async");
+  });
 });
