@@ -23,11 +23,15 @@ export function ArchiveDetailPage() {
         </p>
       </div>
       <div className="sequence">
-        {[
-          a.image,
-          index === 0 ? "/images/hero-02.jpg" : featured[0].detail,
-        ].map((src, i) => (
-          <img key={i} src={src} alt={a.name + " — plate " + (i + 1)} />
+        {a.plates.map((plate, i) => (
+          <img
+            key={plate.src}
+            src={plate.src}
+            alt={plate.alt}
+            className={plate.orientation === "landscape" ? "wide" : undefined}
+            loading={i > 0 ? "lazy" : undefined}
+            decoding="async"
+          />
         ))}
       </div>
       <h2 className="section-heading">Featured pieces</h2>

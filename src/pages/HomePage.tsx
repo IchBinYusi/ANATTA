@@ -4,9 +4,9 @@ import { brand } from "../data/brand";
 import { label, productUrl } from "../data/catalog";
 
 const categoryPhotos = [
-  { category: "outwear", image: "/images/hero-02.jpg" },
-  { category: "tops", image: "/images/home-sample-tops.webp" },
-  { category: "dress", image: "/images/home-sample-dress.webp" },
+  { category: "outwear", image: "/images/lookbook/lookbook-03-dark-front-pockets.jpg" },
+  { category: "tops", image: "/images/lookbook/lookbook-10-light-front-open.jpg" },
+  { category: "dress", image: "/images/lookbook/lookbook-04-dark-power-pose.jpg" },
 ];
 
 export function HomePage() {
@@ -24,7 +24,12 @@ export function HomePage() {
         ))}
       </section>
       <Link className="campaign-band" aria-label="26 WINTER [impermance]" to="/archive/impermance">
-        <img src="/images/archive-01.jpg" alt="Winter studio portrait" />
+        <img
+          src="/images/archive-01.jpg"
+          alt="26 WINTER impermance editorial portrait"
+          loading="lazy"
+          decoding="async"
+        />
       </Link>
       <Link className="brand-band" to="/brand">
         <img src={brand.secondaryDark} alt="" />

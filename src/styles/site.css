@@ -135,7 +135,7 @@ header.on-hero {
   height: 100%;
 }
 .hero > img {
-  object-position: center 20%;
+  object-position: center 22%;
   z-index: -2;
 }
 .hero-shade {
@@ -162,10 +162,15 @@ header.on-hero {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
 }
+.category-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
 .category-photos a {
   display: block;
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 3 / 4;
   color: var(--color-warm-ivory);
   background: var(--color-charcoal-black);
 }
@@ -176,18 +181,17 @@ header.on-hero {
 }
 .category-photos img {
   height: 100%;
-  object-position: center top;
-}
-.category-photos a:first-child img {
-  object-position: 67% center;
+  object-position: center 15%;
 }
 .campaign-band {
   display: block;
   position: relative;
 }
 .campaign-band img {
-  max-height: 75vh;
-  object-position: center 32%;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 78vh;
+  object-position: center 38%;
 }
 .brand-band {
   display: flex;
@@ -445,6 +449,7 @@ button[aria-pressed="true"] {
 }
 .photo img,
 .archive-card img {
+  object-position: center 15%;
   aspect-ratio: 3/4;
   transition:
     transform 0.5s,
@@ -500,9 +505,7 @@ button[aria-pressed="true"] {
 }
 .gallery-image img {
   aspect-ratio: 3/4;
-}
-.shot-1 img {
-  transform: scale(1.4);
+  object-position: center 15%;
 }
 .buy {
   align-self: start;
@@ -590,7 +593,21 @@ summary {
   margin: 20px auto;
 }
 .sequence img {
-  height: 65vh;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-position: center 15%;
+}
+.sequence img.wide {
+  grid-column: 1 / -1;
+  aspect-ratio: 3 / 2;
+  max-height: 82vh;
+  object-position: center 30%;
+}
+.sequence img:last-child:nth-child(odd):not(.wide) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 50%;
 }
 .section-heading {
   padding: 0 3vw;
@@ -731,7 +748,7 @@ sup {
     display: none;
   }
   .hero > img {
-    object-position: 55% 20%;
+    object-position: 52% 20%;
   }
   .product-grid,
   .archive-grid {
@@ -767,8 +784,12 @@ sup {
     position: static;
     padding: 35px 6%;
   }
-  .sequence img {
-    height: 42vh;
+  .sequence,
+  .category-photos {
+    grid-template-columns: 1fr;
+  }
+  .sequence img:last-child:nth-child(odd):not(.wide) {
+    width: 100%;
   }
   .category-photos a {
     aspect-ratio: 4 / 5;

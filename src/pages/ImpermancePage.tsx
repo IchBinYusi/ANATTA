@@ -1,6 +1,6 @@
 import { useShop } from "../store";
 import { Cards, Mark } from "../components/Shared";
-import { products } from "../data/catalog";
+import { impermanceLookbook, products } from "../data/catalog";
 export function ImpermancePage() {
   const { lang } = useShop();
   return (
@@ -17,8 +17,16 @@ export function ImpermancePage() {
         </p>
       </div>
       <div className="sequence">
-        <img src="/images/hero-01.jpg" alt="Winter campaign portrait" />
-        <img src="/images/hero-02.jpg" alt="Woven tapestry detail" />
+        {impermanceLookbook.slice(0, 9).map((plate, i) => (
+          <img
+            key={plate.src}
+            src={plate.src}
+            alt={plate.alt}
+            className={plate.orientation === "landscape" ? "wide" : undefined}
+            loading={i > 0 ? "lazy" : undefined}
+            decoding="async"
+          />
+        ))}
       </div>
       <h2 className="section-heading">Capsule collection</h2>
       <Cards list={products.filter((p) => p.best)} />

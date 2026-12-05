@@ -9,8 +9,8 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { brand } from "../data/brand";
 import App from "../App";
-import { archives, categories, label, productUrl } from "../data/catalog";
-import { readFileSync } from "node:fs";
+import { archives, categories, impermanceLookbook, label, productUrl } from "../data/catalog";
+import { readdirSync, readFileSync } from "node:fs";
 const css = readFileSync("src/styles/site.css", "utf8");
 function start(path = "/") {
   return render(
@@ -380,4 +380,38 @@ it("updates editorial language and preserves the selection across visits", () =>
   v.unmount();
   start("/notice");
   expect(screen.getByText("How do I choose a size?")).toBeVisible();
+});
+
+const finalPlates = readdirSync("public/images/lookbook")
+  .filter((file) => /^lookbook-\d{2}-.+\.jpg$/.test(file))
+  .sort()
+  .map((file) => "/images/lookbook/" + file);
+
+it("uses the final studio portraits for the home category panels", () => {
+  expect(finalPlates).toHaveLength(13);
+  const { container } = start();
+  const sources = Array.from(container.querySelectorAll(".category-photos img"), (img) => img.getAttribute("src"));
+  expect(sources).toEqual([finalPlates[2], finalPlates[9], finalPlates[3]]);
+});
+
+it.each([
+  ["/archive/impermance", 13],
+  ["/impermance", 9],
+] as const)("renders the ordered lookbook sequence on %s", (route, count) => {
+  const { container } = start(route);
+  const images = Array.from(container.querySelectorAll(".sequence img"));
+  expect(images).toHaveLength(count);
+  expect(images.map((img) => img.getAttribute("src"))).toEqual(finalPlates.slice(0, count));
+  images.forEach((img, i) => {
+    expect(img).toHaveAttribute("alt", impermanceLookbook[i].alt);
+    expect(img.classList.contains("wide")).toBe(i < 2);
+    expect(img.getAttribute("loading")).toBe(i === 0 ? null : "lazy");
+    expect(img).toHaveAttribute("decoding", "async");
+  });
+});
+
+it("shows the seven collar coat views in gallery order", () => {
+  const { container } = start("/product/collar-coat");
+  const sources = Array.from(container.querySelectorAll(".gallery-image img"), (img) => img.getAttribute("src"));
+  expect(sources).toEqual([3, 10, 11, 12, 13, 1, 6].map((number) => finalPlates[number - 1]));
 });

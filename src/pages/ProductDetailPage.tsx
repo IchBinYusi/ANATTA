@@ -10,16 +10,17 @@ export function ProductDetailPage() {
     [color, setColor] = useState("Charcoal"),
     [error, setError] = useState(false);
   if (!p) return <h1 className="wrap">Product unavailable</h1>;
-  const gallery =
-    p.id === "collar-coat"
-      ? [p.image, p.detail, "/images/hero-02.jpg"]
-      : [p.image, p.detail];
   return (
     <div className="details">
       <div>
-        {gallery.map((src, i) => (
-          <div className={"gallery-image shot-" + i} key={i}>
-            <img src={src} alt={p.name + (i ? " detail" : "")} />
+        {p.gallery.map((src, i) => (
+          <div className="gallery-image" key={i}>
+            <img
+              src={src}
+              alt={p.name + (i ? " detail" : "")}
+              loading={i > 0 ? "lazy" : undefined}
+              decoding="async"
+            />
           </div>
         ))}
       </div>
