@@ -119,7 +119,8 @@ export const products = [
     name: "Convertible Collar Jacket",
     category: "outwear",
     sub: "coat",
-    price: 199000,
+    price: 520000,
+    description: "The neckline shifts with the way you fold the collar and fasten the front. Each styling brings a different line into focus.",
     image: collarFront.src,
     detail: impermanceLookbook[10].src,
     gallery: [...sharedProductViews, impermanceLookbook[5], collarFront, floralShoulder],
@@ -132,7 +133,8 @@ export const products = [
     name: "Straight-Leg Trousers",
     category: "bottoms",
     sub: "pants",
-    price: 168000,
+    price: 260000,
+    description: "A wide leg gives the silhouette a sense of ease. Paired with the Form Shift Jacket, its generous proportions balance the sculptural lines of the collar.",
     image: impermanceLookbook[4].src,
     detail: pantsDrape.src,
     gallery: [...sharedProductViews, pantsDrape],
@@ -145,11 +147,6 @@ export type Product = (typeof products)[number];
 
 const archiveRows: [string, string, string, number, LookbookPlate[]][] = [
   ["26", "WINTER", "impermance", 7, impermanceLookbook],
-  ["26", "FALL", "Anatta Shadow", 4, selectPlates(4, 7, 9)],
-  ["26", "SS", "Raw Taupe", 10, selectPlates(10, 11, 1)],
-  ["25", "WINTER", "Silent Fold", 5, selectPlates(5, 6, 13)],
-  ["25", "FALL", "Charcoal Study", 8, selectPlates(8, 3, 2)],
-  ["24", "ARCHIVE", "Monolith", 12, selectPlates(12, 13, 11)],
 ];
 export const archives = archiveRows.map(([year, season, name, cover, plates]) => ({
   year,

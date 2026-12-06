@@ -33,11 +33,7 @@ export function ProductDetailPage() {
         </Link>
         <h1>{p.name}</h1>
         <p>{s.price(p.price)}</p>
-        <p className="description">
-          {s.lang === "KR"
-            ? "간결한 선과 섬세한 질감으로 완성한 아나타의 실루엣."
-            : "An ANATTA silhouette shaped by quiet lines and tactile surfaces."}
-        </p>
+        <p className="description">{p.description}</p>
         <p>COLOR — {color}</p>
         <div className="options">
           {["Charcoal", "Taupe"].map((c, i) => (

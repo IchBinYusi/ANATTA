@@ -7,7 +7,7 @@ export function ArchivePage() {
     <>
       <h1 className="bar-title">ARCHIVE</h1>
       <div className="tabs">
-        {["ALL", "26", "25", "24"].map((v) => (
+        {["ALL", "26"].map((v) => (
           <button key={v} aria-pressed={v === year} onClick={() => set(v)}>
             {v}
           </button>

@@ -1,6 +1,4 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
-import { brand } from "../data/brand";
 
 export function HomePage() {
   return (
@@ -33,11 +31,6 @@ export function HomePage() {
           <img src="/images/lookbook/lookbook-07-dark-motion-blur.jpg" alt="" loading="lazy" decoding="async" />
         </Link>
       </section>
-      <Link className="brand-band" to="/brand">
-        <img src={brand.secondaryDark} alt="" />
-        <span>ANATTA (아낫따) · Brand philosophy</span>
-        <ArrowUpRight />
-      </Link>
     </>
   );
 }

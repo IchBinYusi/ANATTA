@@ -1,8 +1,7 @@
-import { useShop } from "../store";
+import { ImpermanceStatement } from "../components/ImpermanceStatement";
 import { Cards, Mark } from "../components/Shared";
 import { impermanceLookbook, products } from "../data/catalog";
 export function ImpermancePage() {
-  const { lang } = useShop();
   return (
     <>
       <div className="editorial-heading">
@@ -10,11 +9,7 @@ export function ImpermancePage() {
         <h1>
           <Mark />
         </h1>
-        <p>
-          {lang === "KR"
-            ? "머무르지 않는 형태를 위한 겨울 컬렉션."
-            : "A winter collection for forms that never stay still."}
-        </p>
+        <ImpermanceStatement />
       </div>
       <div className="sequence">
         {impermanceLookbook.slice(0, 9).map((plate, i) => (

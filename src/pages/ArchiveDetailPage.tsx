@@ -1,9 +1,8 @@
-import { useShop } from "../store";
+import { ImpermanceStatement } from "../components/ImpermanceStatement";
 import { Link, useParams } from "react-router-dom";
 import { archives, products } from "../data/catalog";
 import { Cards } from "../components/Shared";
 export function ArchiveDetailPage() {
-  const { lang } = useShop();
   const { slug } = useParams(),
     a = archives.find((x) => x.slug === slug);
   if (!a) return <h1 className="wrap">Lookbook unavailable</h1>;
@@ -15,11 +14,7 @@ export function ArchiveDetailPage() {
           ← ARCHIVE
         </Link>
         <h1>{a.title}</h1>
-        <p>
-          {lang === "KR"
-            ? "빛이 스쳐 간 자리, 옷의 윤곽만이 조용히 남는다."
-            : "Where the light has passed, the outline of a garment quietly remains."}
-        </p>
+        <ImpermanceStatement />
       </div>
       <div className="sequence">
         {a.plates.map((plate, i) => (

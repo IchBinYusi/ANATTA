@@ -195,20 +195,6 @@ header.on-hero {
   max-height: 82vh;
   object-position: center 22%;
 }
-.brand-band {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 44px 5%;
-  gap: clamp(12px, 3vw, 40px);
-  font: clamp(20px, 4vw, 48px)/1.2 var(--serif);
-}
-.brand-band img {
-  width: clamp(48px, 8vw, 92px);
-}
-.brand-band svg {
-  margin-left: auto;
-}
 .brand-logos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -597,6 +583,15 @@ summary {
 }
 .editorial-heading h1 {
   margin: 20px auto;
+}
+.editorial-heading p {
+  max-width: 680px;
+  margin: 0 auto 14px;
+  line-height: 1.85;
+  word-break: keep-all;
+}
+.editorial-heading p:last-child {
+  margin-bottom: 0;
 }
 .sequence img {
   width: 100%;

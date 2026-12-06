@@ -9,7 +9,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { brand } from "../data/brand";
 import App from "../App";
-import { archives, categories, impermanceLookbook, label, productUrl } from "../data/catalog";
+import { categories, impermanceLookbook, label, productUrl } from "../data/catalog";
 import { readdirSync, readFileSync } from "node:fs";
 const css = readFileSync("src/styles/site.css", "utf8");
 function start(path = "/") {
@@ -61,8 +61,6 @@ it("places the hero logo next to the menu and provides all header utilities", ()
     menu = header.getByLabelText("Open menu"),
     logo = header.getByRole("link", { name: "ANATTA" });
   expect(within(logo).getByRole("img")).toHaveAttribute("src", "/images/logo-primary-warm.png");
-  const philosophy = screen.getByRole("link", { name: "ANATTA (아낫따) · Brand philosophy" });
-  expect(philosophy.querySelector("img")).toHaveAttribute("src", "/images/logo-secondary-dark.png");
   expect(menu.nextElementSibling).toBe(logo);
   expect(logo).toHaveStyle({ color: "#e8e1d7" });
   for (const name of ["LOGIN", "MYPAGE"])
@@ -103,7 +101,7 @@ it("groups the footer links alongside the primary wordmark and studio details", 
     }
   }
 });
-it("renders the four editorial rows in order above the brand band", () => {
+it("renders the four editorial rows in order", () => {
   const { container } = start();
   const hero = container.querySelector(".hero")!;
   const featured = screen.getByRole("region", { name: "Featured pieces" });
@@ -114,7 +112,7 @@ it("renders the four editorial rows in order above the brand band", () => {
   expect(hero.nextElementSibling).toBe(featured);
   expect(featured.nextElementSibling).toBe(campaign);
   expect(campaign.nextElementSibling).toBe(editorial);
-  expect(editorial.nextElementSibling).toHaveClass("brand-band");
+  expect(screen.queryByRole("link", { name: "ANATTA (아낫따) · Brand philosophy" })).not.toBeInTheDocument();
   expect(campaign).toHaveClass("campaign-band");
   expect(campaign).toHaveAttribute("href", "/archive/impermance");
   expect(campaign.querySelector("img")).toHaveAttribute("src", "/images/archive-01.jpg");
@@ -327,13 +325,17 @@ it("filters the borderless catalog via category tabs and sorts within a category
   );
 });
 it("filters bracketed lookbooks by year and opens their editorial sequence", () => {
-  start("/archive");
-  for (const a of archives) expect(screen.getByText(a.title)).toBeVisible();
-  fireEvent.click(btn("25"));
-  expect(screen.getAllByText("Read More")).toHaveLength(2);
-  fireEvent.click(screen.getAllByText("Read More")[0]);
+  const { container } = start("/archive");
+  const tabs = container.querySelectorAll(".tabs button");
+  expect(btn("ALL")).toHaveAttribute("aria-pressed", "true");
+  expect(Array.from(tabs, (button) => button.textContent)).toEqual(["ALL", "26"]);
+  expect(screen.getByRole("link", { name: "Read More" })).toBeVisible();
+  fireEvent.click(btn("26"));
+  expect(btn("26")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("26 WINTER [impermance]")).toBeVisible();
+  fireEvent.click(screen.getByRole("link", { name: "Read More" }));
   expect(
-    screen.getByRole("heading", { name: "25 WINTER [Silent Fold]" }),
+    screen.getByRole("heading", { name: "26 WINTER [impermance]" }),
   ).toBeVisible();
   expect(
     screen.getByRole("heading", { name: "Featured pieces" }),
@@ -347,7 +349,7 @@ it("requires size, adds a variant, changes quantity, persists the bag and remove
   fireEvent.click(btn("M"));
   fireEvent.click(btn("ADD TO BAG"));
   fireEvent.click(btn("Increase quantity"));
-  expect(screen.getByText("Subtotal")).toHaveTextContent("398,000원");
+  expect(screen.getByText("Subtotal")).toHaveTextContent("1,040,000원");
   v.unmount();
   start("/cart");
   expect(btn("CART 2")).toBeVisible();
@@ -363,13 +365,13 @@ it("finds products and lookbooks as the search query changes", () => {
   expect(
     screen.getByRole("link", { name: "Convertible Collar Jacket" }),
   ).toBeVisible();
-  fireEvent.change(input, { target: { value: "silent fold" } });
+  fireEvent.change(input, { target: { value: "impermance" } });
   expect(screen.queryByText("Convertible Collar Jacket")).toBeNull();
   fireEvent.click(
-    screen.getByRole("link", { name: "25 WINTER [Silent Fold]" }),
+    screen.getByRole("link", { name: "26 WINTER [impermance]" }),
   );
   expect(
-    screen.getByRole("heading", { name: "25 WINTER [Silent Fold]" }),
+    screen.getByRole("heading", { name: "26 WINTER [impermance]" }),
   ).toBeVisible();
 });
 it("retains member and currency preferences after remount", () => {
@@ -383,7 +385,7 @@ it("retains member and currency preferences after remount", () => {
   expect(screen.getByText("studio 님, 환영합니다.")).toBeVisible();
   v.unmount();
   start("/product/collar-coat");
-  expect(screen.getByText("$148")).toBeVisible();
+  expect(screen.getByText("$387")).toBeVisible();
   expect(screen.getByRole("link", { name: "studio" })).toBeVisible();
 });
 
@@ -405,6 +407,22 @@ it("updates editorial language and preserves the selection across visits", () =>
   v.unmount();
   start("/notice");
   expect(screen.getByText("How do I choose a size?")).toBeVisible();
+});
+
+it.each(["/archive/impermance", "/impermance"])("renders both collection paragraphs in each language on %s", (route) => {
+  const { container } = start(route);
+  const paragraphs = () => Array.from(container.querySelectorAll(".editorial-heading p"));
+  expect(paragraphs().map((p) => p.textContent)).toEqual([
+    "ANATTA가 추구하는 무상과 공의 철학을 가장 직접적으로 표현한다.피어나고 시들어가는 연꽃의 변화 과정과 꽃잎이 불규칙하게 겹쳐지는 구조를 의복의 실루엣과 패턴, 디테일로 재해석한다.",
+    "일상적인 의류 아이템을 기반으로 유기적인 곡선과 비대칭 구조를 재해석했다. 연꽃의 형태에서 영감을 받은 곡선 절개와 오프닝 디테일, 구조적인 볼륨을 활용하여 절제된 아방가르드 감성과 실용적인 착용성의 균형을 표현한다.",
+  ]);
+  expect(paragraphs()[0].querySelector("br")).toBeInTheDocument();
+  fireEvent.click(btn("Currency and language"));
+  fireEvent.click(btn("EN"));
+  expect(paragraphs().map((p) => p.textContent)).toEqual([
+    "The most direct expression of ANATTA’s philosophy of impermanence and emptiness. The cycle of a lotus blooming and fading, along with the irregular layering of its petals, is reinterpreted through garment silhouettes, patterns, and details.",
+    "Built on everyday wardrobe pieces, organic curves and asymmetric structures are reworked. Curved cutouts, opening details, and sculptural volume inspired by the lotus balance restrained avant-garde sensibility with practical wearability.",
+  ]);
 });
 
 const finalPlates = readdirSync("public/images/lookbook")
@@ -440,17 +458,21 @@ const sharedViews = [
 it.each([
   {
     name: "Convertible Collar Jacket",
+    price: "KRW 520,000원",
+    description: "The neckline shifts with the way you fold the collar and fasten the front. Each styling brings a different line into focus.",
     thumbnail: "detail-01-light-collar-front.jpg",
     hover: "lookbook-11-light-three-quarter.jpg",
     gallery: [...sharedViews, "lookbook-06-dark-back-detail.jpg", "detail-01-light-collar-front.jpg", "detail-03-light-floral-shoulder.jpg"],
   },
   {
     name: "Straight-Leg Trousers",
+    price: "KRW 260,000원",
+    description: "A wide leg gives the silhouette a sense of ease. Paired with the Form Shift Jacket, its generous proportions balance the sculptural lines of the collar.",
     thumbnail: "lookbook-05-dark-side-pose.jpg",
     hover: "detail-05-light-pants-drape.jpg",
     gallery: [...sharedViews, "detail-05-light-pants-drape.jpg"],
   },
-])("opens the ordered gallery from the $name card", ({ name, thumbnail, hover, gallery }) => {
+])("opens the ordered gallery from the $name card", ({ name, price, description, thumbnail, hover, gallery }) => {
   const { container } = start(productUrl("all"));
   const image = screen.getByRole("img", { name });
   const card = image.closest("a")!;
@@ -458,6 +480,8 @@ it.each([
   expect(card.querySelector(".alternate")).toHaveAttribute("src", "/images/lookbook/" + hover);
   fireEvent.click(card);
   expect(screen.getByRole("heading", { name })).toBeVisible();
+  expect(screen.getByText(price)).toBeVisible();
+  expect(screen.getByText(description)).toBeVisible();
   const images = container.querySelectorAll(".gallery-image img");
   expect(images).toHaveLength(gallery.length);
   images.forEach((img, i) => {
