@@ -103,26 +103,41 @@ it("groups the footer links alongside the primary wordmark and studio details", 
     }
   }
 });
-it("links the three home photo panels to their product categories", () => {
-  for (const category of ["outwear", "tops", "dress"]) {
-    const view = start();
-    const panels = within(screen.getByRole("region", { name: "Shop by category" }));
-    expect(panels.getAllByRole("link")).toHaveLength(3);
-    const name = label(category);
-    expect(panels.queryByText(name)).toBeNull();
-    const link = panels.getByRole("link", { name });
-    expect(link).toHaveAttribute("href", productUrl(category));
-    fireEvent.click(link);
-    expect(screen.getByRole("heading", { name })).toBeVisible();
-    view.unmount();
-  }
-  start();
-  const name = "26 WINTER [impermance]";
-  const campaign = screen.getByRole("link", { name });
-  expect(within(campaign).queryByText(/Read More/i)).toBeNull();
+it("renders the four editorial rows in order above the brand band", () => {
+  const { container } = start();
+  const hero = container.querySelector(".hero")!;
+  const featured = screen.getByRole("region", { name: "Featured pieces" });
+  const campaign = screen.getByRole("link", { name: "26 WINTER [impermance]" });
+  const editorial = screen.getByRole("region", { name: "Editorial study" });
+
+  expect(hero.querySelector("img")).toHaveAttribute("src", "/images/hero-01.jpg");
+  expect(hero.nextElementSibling).toBe(featured);
+  expect(featured.nextElementSibling).toBe(campaign);
+  expect(campaign.nextElementSibling).toBe(editorial);
+  expect(editorial.nextElementSibling).toHaveClass("brand-band");
+  expect(campaign).toHaveClass("campaign-band");
   expect(campaign).toHaveAttribute("href", "/archive/impermance");
-  fireEvent.click(campaign);
-  expect(screen.getByRole("heading", { name })).toBeVisible();
+  expect(campaign.querySelector("img")).toHaveAttribute("src", "/images/archive-01.jpg");
+
+  for (const [row, pieces] of [
+    [featured, [
+      ["Tapestry Collar Coat", "/product/collar-coat", "lookbook-06-dark-back-detail.jpg"],
+      ["Sculpted Cutout Trousers", "/product/draped-pants", "detail-06-dark-back-patch.jpg"],
+    ]],
+    [editorial, [
+      ["26 WINTER COLLECTION", "/impermance", "lookbook-14-dark-downward-gaze.jpg"],
+      ["26 WINTER [impermance] lookbook", "/archive/impermance", "lookbook-07-dark-motion-blur.jpg"],
+    ]],
+  ] as const) {
+    expect(row).toHaveClass("home-pair");
+    const links = within(row).getAllByRole("link");
+    expect(links).toHaveLength(2);
+    pieces.forEach(([name, href, file], i) => {
+      expect(links[i]).toHaveAccessibleName(name);
+      expect(links[i]).toHaveAttribute("href", href);
+      expect(links[i].querySelector("img")).toHaveAttribute("src", "/images/lookbook/" + file);
+    });
+  }
 });
 it.each([false, true])("tracks the dual-circle cursor with reduced motion set to %s", (reduce) => {
   const original = window.matchMedia;
@@ -287,11 +302,17 @@ it("filters the borderless catalog via category tabs and sorts within a category
     expect(cards).toHaveLength(1);
     expect(cards[0]).toHaveTextContent("Tapestry Collar Coat");
   };
-  expectCoat();
+  expect(view.container.querySelectorAll(".product-card")).toHaveLength(2);
   fireEvent.click(screen.getByRole("link", { name: "OUTWEAR" }));
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "Low Price" } });
   expectCoat();
   view.unmount();
+  const bottoms = start(productUrl("all"));
+  fireEvent.click(screen.getByRole("link", { name: "BOTTOMS" }));
+  const trousers = bottoms.container.querySelectorAll(".product-card");
+  expect(trousers).toHaveLength(1);
+  expect(trousers[0]).toHaveTextContent("Sculpted Cutout Trousers");
+  bottoms.unmount();
   const tops = start(productUrl("all"));
   fireEvent.click(screen.getByRole("link", { name: "TOPS" }));
   const nav = within(screen.getByRole("navigation", { name: "Product categories" }));
@@ -391,13 +412,6 @@ const finalPlates = readdirSync("public/images/lookbook")
   .sort()
   .map((file) => "/images/lookbook/" + file);
 
-it("uses the final studio portraits for the home category panels", () => {
-  expect(finalPlates).toHaveLength(13);
-  const { container } = start();
-  const sources = Array.from(container.querySelectorAll(".category-photos img"), (img) => img.getAttribute("src"));
-  expect(sources).toEqual([finalPlates[2], finalPlates[9], finalPlates[3]]);
-});
-
 it.each([
   ["/archive/impermance", 13],
   ["/impermance", 9],
@@ -414,16 +428,42 @@ it.each([
   });
 });
 
-it("shows all thirteen collar coat views in product gallery order", () => {
-  const { container } = start("/product/collar-coat");
-  const order = [3, 10, 11, 12, 13, 1, 6, 4, 5, 8, 9, 7, 2];
+const sharedViews = [
+  "lookbook-11-light-three-quarter.jpg",
+  "lookbook-12-light-profile.jpg",
+  "lookbook-13-light-back.jpg",
+  "lookbook-10-light-front-open.jpg",
+  "lookbook-05-dark-side-pose.jpg",
+  "lookbook-08-dark-three-quarter.jpg",
+];
+
+it.each([
+  {
+    name: "Tapestry Collar Coat",
+    thumbnail: "detail-01-light-collar-front.jpg",
+    hover: "lookbook-11-light-three-quarter.jpg",
+    gallery: [...sharedViews, "lookbook-06-dark-back-detail.jpg", "detail-01-light-collar-front.jpg", "detail-03-light-floral-shoulder.jpg"],
+  },
+  {
+    name: "Sculpted Cutout Trousers",
+    thumbnail: "lookbook-05-dark-side-pose.jpg",
+    hover: "detail-05-light-pants-drape.jpg",
+    gallery: [...sharedViews, "detail-05-light-pants-drape.jpg"],
+  },
+])("opens the ordered gallery from the $name card", ({ name, thumbnail, hover, gallery }) => {
+  const { container } = start(productUrl("all"));
+  const image = screen.getByRole("img", { name });
+  const card = image.closest("a")!;
+  expect(image).toHaveAttribute("src", "/images/lookbook/" + thumbnail);
+  expect(card.querySelector(".alternate")).toHaveAttribute("src", "/images/lookbook/" + hover);
+  fireEvent.click(card);
+  expect(screen.getByRole("heading", { name })).toBeVisible();
   const images = container.querySelectorAll(".gallery-image img");
-  expect(images).toHaveLength(order.length);
+  expect(images).toHaveLength(gallery.length);
   images.forEach((img, i) => {
-    const number = order[i];
-    expect(img).toHaveAttribute("src", finalPlates[number - 1]);
-    expect(img).toHaveAttribute("alt", impermanceLookbook[number - 1].alt);
-    expect(img.closest(".gallery-image")?.classList.contains("landscape")).toBe(number <= 2);
+    expect(img).toHaveAttribute("src", "/images/lookbook/" + gallery[i]);
+    expect(img.getAttribute("alt")).toBeTruthy();
+    expect(img.closest(".gallery-image")).not.toHaveClass("landscape");
     expect(img.getAttribute("loading")).toBe(i === 0 ? null : "lazy");
     expect(img).toHaveAttribute("decoding", "async");
   });

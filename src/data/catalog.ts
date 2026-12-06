@@ -1,7 +1,7 @@
 export const categories: Record<string, string[]> = {
   new: [],
   all: [],
-  outwear: ["down-jacket"],
+  outwear: ["coat", "down-jacket"],
   tops: ["t-shirts", "knits-sweaters", "shirts-blouses", "sleeveless"],
   bottoms: ["pants", "skirts"],
   dress: [],
@@ -96,6 +96,23 @@ export const impermanceLookbook: LookbookPlate[] = [
 const selectPlates = (...numbers: number[]) =>
   numbers.map((number) => impermanceLookbook[number - 1]);
 
+const collarFront: LookbookPlate = {
+  src: "/images/lookbook/detail-01-light-collar-front.jpg",
+  alt: "Front close-up of the open floral collar",
+  orientation: "portrait",
+};
+const floralShoulder: LookbookPlate = {
+  src: "/images/lookbook/detail-03-light-floral-shoulder.jpg",
+  alt: "Floral jacquard trim across the back shoulder",
+  orientation: "portrait",
+};
+const pantsDrape: LookbookPlate = {
+  src: "/images/lookbook/detail-05-light-pants-drape.jpg",
+  alt: "Sculpted trouser drape and side cutout above the boots",
+  orientation: "portrait",
+};
+const sharedProductViews = selectPlates(11, 12, 13, 10, 5, 8);
+
 export const products = [
   {
     id: "collar-coat",
@@ -103,9 +120,22 @@ export const products = [
     category: "outwear",
     sub: "coat",
     price: 199000,
-    image: impermanceLookbook[2].src,
-    detail: impermanceLookbook[9].src,
-    gallery: selectPlates(3, 10, 11, 12, 13, 1, 6, 4, 5, 8, 9, 7, 2),
+    image: collarFront.src,
+    detail: impermanceLookbook[10].src,
+    gallery: [...sharedProductViews, impermanceLookbook[5], collarFront, floralShoulder],
+    sizes: ["S", "M", "L"],
+    fresh: true,
+    best: true,
+  },
+  {
+    id: "draped-pants",
+    name: "Sculpted Cutout Trousers",
+    category: "bottoms",
+    sub: "pants",
+    price: 168000,
+    image: impermanceLookbook[4].src,
+    detail: pantsDrape.src,
+    gallery: [...sharedProductViews, pantsDrape],
     sizes: ["S", "M", "L"],
     fresh: true,
     best: true,
