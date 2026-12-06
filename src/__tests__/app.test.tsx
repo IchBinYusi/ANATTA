@@ -121,8 +121,8 @@ it("renders the four editorial rows in order above the brand band", () => {
 
   for (const [row, pieces] of [
     [featured, [
-      ["Tapestry Collar Coat", "/product/collar-coat", "lookbook-06-dark-back-detail.jpg"],
-      ["Sculpted Cutout Trousers", "/product/draped-pants", "detail-06-dark-back-patch.jpg"],
+      ["Convertible Collar Jacket", "/product/collar-coat", "lookbook-06-dark-back-detail.jpg"],
+      ["Straight-Leg Trousers", "/product/draped-pants", "detail-06-dark-back-patch.jpg"],
     ]],
     [editorial, [
       ["26 WINTER COLLECTION", "/impermance", "lookbook-14-dark-downward-gaze.jpg"],
@@ -300,7 +300,7 @@ it("filters the borderless catalog via category tabs and sorts within a category
   const expectCoat = () => {
     const cards = view.container.querySelectorAll(".product-card");
     expect(cards).toHaveLength(1);
-    expect(cards[0]).toHaveTextContent("Tapestry Collar Coat");
+    expect(cards[0]).toHaveTextContent("Convertible Collar Jacket");
   };
   expect(view.container.querySelectorAll(".product-card")).toHaveLength(2);
   fireEvent.click(screen.getByRole("link", { name: "OUTWEAR" }));
@@ -311,7 +311,7 @@ it("filters the borderless catalog via category tabs and sorts within a category
   fireEvent.click(screen.getByRole("link", { name: "BOTTOMS" }));
   const trousers = bottoms.container.querySelectorAll(".product-card");
   expect(trousers).toHaveLength(1);
-  expect(trousers[0]).toHaveTextContent("Sculpted Cutout Trousers");
+  expect(trousers[0]).toHaveTextContent("Straight-Leg Trousers");
   bottoms.unmount();
   const tops = start(productUrl("all"));
   fireEvent.click(screen.getByRole("link", { name: "TOPS" }));
@@ -338,7 +338,7 @@ it("filters bracketed lookbooks by year and opens their editorial sequence", () 
   expect(
     screen.getByRole("heading", { name: "Featured pieces" }),
   ).toBeVisible();
-  expect(screen.getByText("Tapestry Collar Coat")).toBeVisible();
+  expect(screen.getByText("Convertible Collar Jacket")).toBeVisible();
 });
 it("requires size, adds a variant, changes quantity, persists the bag and removes it", () => {
   const v = start("/product/collar-coat");
@@ -359,12 +359,12 @@ it("requires size, adds a variant, changes quantity, persists the bag and remove
 it("finds products and lookbooks as the search query changes", () => {
   start("/search");
   const input = screen.getByRole("searchbox");
-  fireEvent.change(input, { target: { value: "tapestry" } });
+  fireEvent.change(input, { target: { value: "convertible" } });
   expect(
-    screen.getByRole("link", { name: "Tapestry Collar Coat" }),
+    screen.getByRole("link", { name: "Convertible Collar Jacket" }),
   ).toBeVisible();
   fireEvent.change(input, { target: { value: "silent fold" } });
-  expect(screen.queryByText("Tapestry Collar Coat")).toBeNull();
+  expect(screen.queryByText("Convertible Collar Jacket")).toBeNull();
   fireEvent.click(
     screen.getByRole("link", { name: "25 WINTER [Silent Fold]" }),
   );
@@ -439,13 +439,13 @@ const sharedViews = [
 
 it.each([
   {
-    name: "Tapestry Collar Coat",
+    name: "Convertible Collar Jacket",
     thumbnail: "detail-01-light-collar-front.jpg",
     hover: "lookbook-11-light-three-quarter.jpg",
     gallery: [...sharedViews, "lookbook-06-dark-back-detail.jpg", "detail-01-light-collar-front.jpg", "detail-03-light-floral-shoulder.jpg"],
   },
   {
-    name: "Sculpted Cutout Trousers",
+    name: "Straight-Leg Trousers",
     thumbnail: "lookbook-05-dark-side-pose.jpg",
     hover: "detail-05-light-pants-drape.jpg",
     gallery: [...sharedViews, "detail-05-light-pants-drape.jpg"],

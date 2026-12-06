@@ -10,10 +10,10 @@ export function HomePage() {
         <div className="hero-shade" />
       </section>
       <section className="home-pair" aria-label="Featured pieces">
-        <Link to="/product/collar-coat" aria-label="Tapestry Collar Coat">
+        <Link to="/product/collar-coat" aria-label="Convertible Collar Jacket">
           <img src="/images/lookbook/lookbook-06-dark-back-detail.jpg" alt="" loading="lazy" decoding="async" />
         </Link>
-        <Link to="/product/draped-pants" aria-label="Sculpted Cutout Trousers">
+        <Link to="/product/draped-pants" aria-label="Straight-Leg Trousers">
           <img src="/images/lookbook/detail-06-dark-back-patch.jpg" alt="" loading="lazy" decoding="async" />
         </Link>
       </section>

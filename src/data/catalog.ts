@@ -116,7 +116,7 @@ const sharedProductViews = selectPlates(11, 12, 13, 10, 5, 8);
 export const products = [
   {
     id: "collar-coat",
-    name: "Tapestry Collar Coat",
+    name: "Convertible Collar Jacket",
     category: "outwear",
     sub: "coat",
     price: 199000,
@@ -129,7 +129,7 @@ export const products = [
   },
   {
     id: "draped-pants",
-    name: "Sculpted Cutout Trousers",
+    name: "Straight-Leg Trousers",
     category: "bottoms",
     sub: "pants",
     price: 168000,
