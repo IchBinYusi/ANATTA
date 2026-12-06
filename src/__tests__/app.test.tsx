@@ -342,12 +342,24 @@ it("filters bracketed lookbooks by year and opens their editorial sequence", () 
   ).toBeVisible();
   expect(screen.getByText("Convertible Collar Jacket")).toBeVisible();
 });
-it("requires size, adds a variant, changes quantity, persists the bag and removes it", () => {
+it.each(["collar-coat", "draped-pants"])("shows %s without color or size selectors", (id) => {
+  start(`/product/${id}`);
+  const product = within(screen.getByRole("main"));
+  expect(product.getByRole("button", { name: "ADD TO BAG" })).toBeVisible();
+  expect(product.queryByText(/^COLOR\b/)).not.toBeInTheDocument();
+  expect(product.queryByText("SIZE")).not.toBeInTheDocument();
+  for (const name of ["Charcoal", "Taupe", "S", "M", "L"]) {
+    expect(product.queryByRole("button", { name })).not.toBeInTheDocument();
+  }
+});
+it("adds directly to the bag, changes quantity, persists and removes the item", () => {
   const v = start("/product/collar-coat");
   fireEvent.click(btn("ADD TO BAG"));
-  expect(screen.getByRole("alert")).toBeVisible();
-  fireEvent.click(btn("M"));
-  fireEvent.click(btn("ADD TO BAG"));
+  const bag = within(screen.getByRole("dialog", { name: "cart" }));
+  const item = bag.getByRole("article");
+  expect(within(item).getByText("Convertible Collar Jacket")).toBeVisible();
+  expect(item.textContent).not.toContain(" / ");
+  expect(bag.getByText("Subtotal")).toHaveTextContent("520,000원");
   fireEvent.click(btn("Increase quantity"));
   expect(screen.getByText("Subtotal")).toHaveTextContent("1,040,000원");
   v.unmount();

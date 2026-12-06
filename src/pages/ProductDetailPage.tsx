@@ -1,14 +1,10 @@
-import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { products, label, productUrl } from "../data/catalog";
 import { useShop } from "../store";
 export function ProductDetailPage() {
   const { id } = useParams(),
     p = products.find((x) => x.id === id),
-    s = useShop(),
-    [size, setSize] = useState(""),
-    [color, setColor] = useState("Charcoal"),
-    [error, setError] = useState(false);
+    s = useShop();
   if (!p) return <h1 className="wrap">Product unavailable</h1>;
   return (
     <div className="details">
@@ -34,39 +30,7 @@ export function ProductDetailPage() {
         <h1>{p.name}</h1>
         <p>{s.price(p.price)}</p>
         <p className="description">{p.description}</p>
-        <p>COLOR — {color}</p>
-        <div className="options">
-          {["Charcoal", "Taupe"].map((c, i) => (
-            <button
-              key={c}
-              aria-label={c}
-              aria-pressed={color === c}
-              className="swatch"
-              style={{ background: i ? "#786b61" : "#201c1a" }}
-              onClick={() => setColor(c)}
-            />
-          ))}
-        </div>
-        <p>SIZE</p>
-        <div className="options">
-          {p.sizes.map((x) => (
-            <button
-              key={x}
-              aria-pressed={x === size}
-              onClick={() => {
-                setSize(x);
-                setError(false);
-              }}
-            >
-              {x}
-            </button>
-          ))}
-        </div>
-        {error && <p role="alert">Please select a size.</p>}
-        <button
-          className="solid"
-          onClick={() => (size ? s.add(p.id, size, color) : setError(true))}
-        >
+        <button className="solid" onClick={() => s.add(p.id, "", "")}>
           ADD TO BAG
         </button>
         <details>

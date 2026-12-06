@@ -517,7 +517,6 @@ button[aria-pressed="true"] {
   padding: 22px 0;
   border-block: 1px solid var(--color-line);
 }
-.options,
 .quantity,
 .palette,
 .total,
@@ -526,21 +525,10 @@ button[aria-pressed="true"] {
   align-items: center;
   gap: 10px;
 }
-.options {
-  margin-bottom: 20px;
-}
-.options button,
 .quantity button {
   border: 1px solid var(--color-line);
   padding: 6px 13px;
 }
-.options .swatch {
-  border-radius: 100%;
-  width: 19px;
-  height: 19px;
-  padding: 0;
-}
-.options [aria-pressed="true"],
 .palette [aria-pressed="true"] {
   outline: 1px solid currentColor;
   outline-offset: 2px;

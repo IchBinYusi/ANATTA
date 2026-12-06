@@ -11,6 +11,7 @@ export function Bag() {
       {s.items.map((item, i) => {
         const p = products.find((x) => x.id === item.id);
         if (!p) return null;
+        const variant = [item.color, item.size].filter(Boolean).join(" / ");
         return (
           <article
             className="bag-item"
@@ -21,9 +22,7 @@ export function Bag() {
             </Link>
             <div>
               <strong>{p.name}</strong>
-              <p>
-                {item.color} / {item.size}
-              </p>
+              {variant && <p>{variant}</p>}
               <div className="quantity">
                 <button
                   aria-label="Decrease quantity"
