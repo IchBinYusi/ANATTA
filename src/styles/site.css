@@ -468,44 +468,6 @@ button[aria-pressed="true"] {
 .archive-grid {
   border-top: 1px solid var(--color-line);
 }
-.archive-stage {
-  position: relative;
-  isolation: isolate;
-  min-height: calc(100svh - 92px);
-  overflow: hidden;
-  background: #141210;
-  color: var(--color-warm-ivory);
-}
-.archive-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  z-index: -2;
-  pointer-events: none;
-}
-.archive-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(11, 10, 9, 0.54) 0%,
-    rgba(11, 10, 9, 0.22) 48%,
-    rgba(11, 10, 9, 0.58) 100%
-  );
-}
-.archive-stage :is(.bar-title, .tabs, .archive-grid, .archive-card) {
-  border-color: rgba(243, 236, 226, 0.22);
-}
-.archive-stage .archive-card > div {
-  background: rgba(11, 10, 9, 0.48);
-  backdrop-filter: blur(6px);
-}
 .archive-card {
   border-right: 1px solid var(--color-line);
   border-bottom: 1px solid var(--color-line);
@@ -631,6 +593,7 @@ summary {
   max-height: 82vh;
   object-position: center 30%;
 }
+.sequence img.solo,
 .sequence img:last-child:nth-child(odd):not(.wide) {
   grid-column: 1 / -1;
   justify-self: center;
@@ -747,9 +710,6 @@ sup {
   }
 }
 @media (max-width: 768px) {
-  .archive-stage {
-    min-height: calc(100svh - 74px);
-  }
   header {
     height: 74px;
     padding: 8px 18px 0;
@@ -818,6 +778,7 @@ sup {
   .home-pair {
     grid-template-columns: 1fr;
   }
+  .sequence img.solo,
   .sequence img:last-child:nth-child(odd):not(.wide) {
     width: 100%;
   }

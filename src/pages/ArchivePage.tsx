@@ -4,14 +4,7 @@ import { archives } from "../data/catalog";
 export function ArchivePage() {
   const [year, set] = useState("ALL");
   return (
-    <div className="archive-stage">
-      <img
-        className="archive-bg"
-        src="/images/archive-bg.jpg"
-        alt=""
-        aria-hidden="true"
-        fetchPriority="high"
-      />
+    <>
       <h1 className="bar-title">ARCHIVE</h1>
       <div className="tabs">
         {["ALL", "26"].map((v) => (
@@ -35,6 +28,6 @@ export function ArchivePage() {
             </article>
           ))}
       </div>
-    </div>
+    </>
   );
 }

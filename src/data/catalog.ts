@@ -145,8 +145,14 @@ export const products = [
 ];
 export type Product = (typeof products)[number];
 
+const archiveCoverPlate: LookbookPlate = {
+  src: "/images/archive-bg.jpg",
+  alt: "ANATTA 26 WINTER impermance artwork",
+  orientation: "landscape",
+};
+
 const archiveRows: [string, string, string, number, LookbookPlate[]][] = [
-  ["26", "WINTER", "impermance", 7, impermanceLookbook],
+  ["26", "WINTER", "impermance", 7, [archiveCoverPlate, ...impermanceLookbook]],
 ];
 export const archives = archiveRows.map(([year, season, name, cover, plates]) => ({
   year,

@@ -326,9 +326,7 @@ it("filters the borderless catalog via category tabs and sorts within a category
 });
 it("filters bracketed lookbooks by year and opens their editorial sequence", () => {
   const { container } = start("/archive");
-  expect(container.querySelector(".archive-stage > img.archive-bg:first-child")).toHaveAttribute(
-    "src", "/images/archive-bg.jpg",
-  );
+  expect(container.querySelector(".archive-bg")).not.toBeInTheDocument();
   const tabs = container.querySelectorAll(".tabs button");
   expect(btn("ALL")).toHaveAttribute("aria-pressed", "true");
   expect(Array.from(tabs, (button) => button.textContent)).toEqual(["ALL", "26"]);
@@ -445,12 +443,30 @@ const finalPlates = readdirSync("public/images/lookbook")
   .sort()
   .map((file) => "/images/lookbook/" + file);
 
-it.each([
-  ["/archive/impermance", 13],
-  ["/impermance", 9],
-] as const)("renders the ordered lookbook sequence on %s", (route, count) => {
-  const { container } = start(route);
+it("renders the archive artwork before all 13 lookbook plates", () => {
+  const { container } = start("/archive/impermance");
   const images = Array.from(container.querySelectorAll(".sequence img"));
+  expect(images).toHaveLength(14);
+  expect(images.map((img) => img.getAttribute("src"))).toEqual([
+    "/images/archive-bg.jpg",
+    ...finalPlates.slice(0, 13),
+  ]);
+  expect(images[0]).toHaveClass("wide");
+  expect(images[0]).toHaveAttribute("alt", "ANATTA 26 WINTER impermance artwork");
+  expect(images[0].getAttribute("loading")).toBeNull();
+  expect(images[0]).toHaveAttribute("decoding", "async");
+  images.slice(1).forEach((img, i) => {
+    expect(img).toHaveAttribute("alt", impermanceLookbook[i].alt);
+    expect(img.classList.contains("wide")).toBe(i < 2);
+    expect(img).toHaveAttribute("loading", "lazy");
+    expect(img).toHaveAttribute("decoding", "async");
+  });
+});
+
+it("keeps the standalone impermance sequence unchanged", () => {
+  const { container } = start("/impermance");
+  const images = Array.from(container.querySelectorAll(".sequence img"));
+  const count = 9;
   expect(images).toHaveLength(count);
   expect(images.map((img) => img.getAttribute("src"))).toEqual(finalPlates.slice(0, count));
   images.forEach((img, i) => {
