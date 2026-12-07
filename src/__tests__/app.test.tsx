@@ -326,6 +326,9 @@ it("filters the borderless catalog via category tabs and sorts within a category
 });
 it("filters bracketed lookbooks by year and opens their editorial sequence", () => {
   const { container } = start("/archive");
+  expect(container.querySelector(".archive-stage > img.archive-bg:first-child")).toHaveAttribute(
+    "src", "/images/archive-bg.jpg",
+  );
   const tabs = container.querySelectorAll(".tabs button");
   expect(btn("ALL")).toHaveAttribute("aria-pressed", "true");
   expect(Array.from(tabs, (button) => button.textContent)).toEqual(["ALL", "26"]);
